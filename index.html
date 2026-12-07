@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn tập MOS Word 2019 – 21 Project (3 Exam GMetrix)</title>
+<title>Ôn tập MOS Word 2019 – 35 Project (5 Exam GMetrix)</title>
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec;
@@ -86,8 +86,8 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>Ôn tập MOS Word 2019 – 21 Project</h1>
-    <p>Bộ 3 Exam luyện thi GMetrix (7 project/Exam). Tải đề, tự làm trên Word 2019, bí thì mở gợi ý.</p>
+    <h1>Ôn tập MOS Word 2019 – 35 Project</h1>
+    <p>Bộ 5 Exam luyện thi GMetrix (7 project/Exam). Tải đề, tự làm trên Word 2019, bí thì mở gợi ý. Exam 4 và 5 có video giải.</p>
     <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
   </div>
 </header>
@@ -124,11 +124,11 @@ function renderNav(cur) {
     `<a href="#" class="${cur ? "" : "active"}">Hướng dẫn</a>`;
   let exam = 0;
   PROJECTS.forEach(p => {
-    if (p.exam !== exam) { exam = p.exam; html += `<div class="exam">Exam ${exam}</div>`; }
+    if (p.exam !== exam) { exam = p.exam; html += `<div class="exam">Exam ${exam}${p.video ? " · 🎬 video" : ""}</div>`; }
     const d = doneIn(p), t = p.tasks.length;
     html += `<a href="#p${p.n}" class="${cur === p.n ? "active" : ""} ${d === t ? "done" : ""}">Project ${p.p}<small>${d === t ? "✓ " : ""}${d}/${t}</small></a>`;
   });
-  html += `<div class="all"><a href="de/MOS_Word_2019_21_Project.zip" download>⬇ Tải cả 21 đề</a></div>`;
+  html += `<div class="all"><a href="de/MOS_Word_2019_35_Project.zip" download>⬇ Tải cả 35 đề</a></div>`;
   nav.innerHTML = html;
 }
 
@@ -141,14 +141,16 @@ function renderHome() {
       <li>Các tệp mà đề nhắc tới (hình, mô hình 3D, tài liệu) nằm trong thư mục <b>GMetrixTemplates</b> ngay cạnh tệp đề.</li>
       <li>Làm lần lượt từng task. Bí thì mở <b>Gợi ý 1</b> (lệnh nằm ở tab nào). Vẫn chưa làm được thì mở <b>Gợi ý 2</b> (các bước cụ thể).</li>
       <li>Làm xong task nào thì tích <b>Đã làm xong</b> để theo dõi tiến độ.</li>
+      <li><b>Exam 4 và Exam 5</b> có <b>video giải</b> ở cuối mỗi project. Nên tự làm trước, xem video sau để đối chiếu.</li>
       <li>Kỳ thi thật dùng đề tiếng Anh: bấm <b>Hiện đề tiếng Anh</b> để làm quen với cách ra đề.</li>
     </ol>
     <p style="margin-bottom:0"><a class="btn primary" href="#p1">Bắt đầu với Exam 1 · Project 1 →</a>
+    <a class="btn" href="#p22">🎬 Exam 4 (có video giải) →</a>
     <a class="btn" href="de/NhiemVu_MOS_Word_2019.docx" download>⬇ Đề bài dạng Word (in ra giấy)</a></p>
   </div>
   <div class="card tips">
-    <h3 style="margin-top:0">Bộ đề gốc là Word 365 – em làm trên Word 2019 thế nào?</h3>
-    <p style="margin:0">Thao tác gần như giống hệt. Khác biệt chủ yếu là <b>tên các tab ngữ cảnh</b> (chỉ hiện khi em chọn bảng, hình, SmartArt…). Gợi ý trên trang này ghi theo tên của <b>Word 2019</b>:</p>
+    <h3 style="margin-top:0">Exam 1–3 có đề gốc là Word 365 – em làm trên Word 2019 thế nào?</h3>
+    <p style="margin:0">Exam 4 và 5 là đề gốc Word 2019. Với Exam 1–3, thao tác gần như giống hệt. Khác biệt chủ yếu là <b>tên các tab ngữ cảnh</b> (chỉ hiện khi em chọn bảng, hình, SmartArt…). Gợi ý trên trang này ghi theo tên của <b>Word 2019</b>:</p>
     <table class="map">
       <tr><th>Khi chọn…</th><th>Word 2019 (gợi ý dùng tên này)</th><th>Word 365</th></tr>
       <tr><td>Hình ảnh</td><td>Picture Tools › <b>Format</b></td><td>Picture Format</td></tr>
@@ -190,7 +192,7 @@ function renderProject(n) {
       <h3 style="margin:0">Video bài giải</h3>
       <button class="btn" id="vbtn">▶ Xem video giải</button>
     </div>
-    <div class="meta">Nên tự làm hết các task trước rồi mới xem video.</div>
+    <div class="meta">Nên tự làm hết các task trước rồi mới xem video. Nguồn video: <b>Tin học Minh Long</b> (trong video, project này mang tên Exam ${p.exam - 3} · Project ${p.p}).</div>
     <div class="videobox" id="vbox" hidden></div>
   </div>` : "";
   document.getElementById("main").innerHTML = `
