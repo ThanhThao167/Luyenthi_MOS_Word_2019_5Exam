@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ôn tập MOS Word 2019 – 35 Project (5 Exam GMetrix)</title>
+<title>Ôn tập MOS Word 2019 – 5 Exam (GMetrix)</title>
 <style>
   :root{
     --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#5b6475; --line:#e3e6ec;
@@ -62,6 +62,8 @@
   .tips ul{margin:6px 0 0;padding-left:20px}
   .tips li{margin:4px 0}
   nav .exam{font-size:.78rem;font-weight:700;color:var(--brand);padding:10px 10px 4px;text-transform:uppercase;letter-spacing:.04em}
+  nav .exam{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap}
+  nav .exam small{font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0}
   .en{margin-top:4px;color:var(--muted);font-size:.86rem;font-style:italic}
   .en[hidden]{display:none}
   .tnote{margin:10px 0 0 42px;background:var(--warn);color:var(--warn-ink);border-radius:8px;padding:8px 12px;font-size:.9rem}
@@ -86,8 +88,8 @@
 <body>
 <header>
   <div class="wrap">
-    <h1>Ôn tập MOS Word 2019 – 35 Project</h1>
-    <p>Bộ 5 Exam luyện thi GMetrix (7 project/Exam). Tải đề, tự làm trên Word 2019, bí thì mở gợi ý. Exam 4 và 5 có video giải.</p>
+    <h1>Ôn tập MOS Word 2019 – 5 Exam</h1>
+    <p>Bộ đề luyện thi GMetrix, mỗi Exam có 7 project. Tải đề, tự làm trên Word 2019, bí thì mở gợi ý. Exam 4 và 5 có video giải.</p>
     <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
   </div>
 </header>
@@ -108,14 +110,19 @@ const save = () => localStorage.setItem(KEY, JSON.stringify(done));
 let showEn = localStorage.getItem(EN_KEY) === "1";
 const pad = n => String(n).padStart(2, "0");
 const N = PROJECTS.length;
-const total = PROJECTS.reduce((s, p) => s + p.tasks.length, 0);
 const doneIn = p => p.tasks.filter((_, i) => done[p.n + "-" + (i + 1)]).length;
 const label = p => `Exam ${p.exam} · Project ${p.p}`;
 
-function renderProgress() {
-  const d = PROJECTS.reduce((s, p) => s + doneIn(p), 0);
-  document.getElementById("pbar").style.width = (100 * d / total) + "%";
-  document.getElementById("ptext").textContent = `Đã xong ${d}/${total} task`;
+const isDone = p => doneIn(p) === p.tasks.length;
+
+// Trang project: đếm task của riêng project đang mở. Trang hướng dẫn: đếm số project đã hoàn thành.
+function renderProgress(cur) {
+  const p = PROJECTS.find(x => x.n === cur);
+  const d = p ? doneIn(p) : PROJECTS.filter(isDone).length;
+  const t = p ? p.tasks.length : N;
+  document.getElementById("pbar").style.width = (100 * d / t) + "%";
+  document.getElementById("ptext").textContent = p
+    ? `${label(p)}: đã xong ${d}/${t} task` : `Đã hoàn thành ${d}/${t} project`;
 }
 
 function renderNav(cur) {
@@ -124,7 +131,11 @@ function renderNav(cur) {
     `<a href="#" class="${cur ? "" : "active"}">Hướng dẫn</a>`;
   let exam = 0;
   PROJECTS.forEach(p => {
-    if (p.exam !== exam) { exam = p.exam; html += `<div class="exam">Exam ${exam}${p.video ? " · 🎬 video" : ""}</div>`; }
+    if (p.exam !== exam) {
+      exam = p.exam;
+      const ps = PROJECTS.filter(x => x.exam === exam);
+      html += `<div class="exam"><span>Exam ${exam}${p.video ? " 🎬" : ""}</span><small>${ps.filter(isDone).length}/${ps.length} project</small></div>`;
+    }
     const d = doneIn(p), t = p.tasks.length;
     html += `<a href="#p${p.n}" class="${cur === p.n ? "active" : ""} ${d === t ? "done" : ""}">Project ${p.p}<small>${d === t ? "✓ " : ""}${d}/${t}</small></a>`;
   });
@@ -231,7 +242,7 @@ function renderProject(n) {
     el.querySelector("input").onchange = e => {
       if (e.target.checked) done[id] = 1; else delete done[id];
       save(); el.classList.toggle("done", e.target.checked);
-      renderNav(n); renderProgress();
+      renderNav(n); renderProgress(n);
     };
     box.appendChild(el);
   });
@@ -254,11 +265,15 @@ function renderProject(n) {
 function route() {
   const m = location.hash.match(/^#p(\d+)$/);
   const n = m ? +m[1] : 0;
-  renderNav(n); renderProgress();
+  renderNav(n); renderProgress(n);
   n ? renderProject(n) : renderHome();
   window.scrollTo(0, 0);
   const act = document.querySelector("nav a.active");
-  if (act) act.scrollIntoView({ block: "nearest", inline: "center" });
+  if (act) { // chỉ cuộn trong danh sách, không cuộn cả trang (để luôn thấy thanh tiến độ)
+    const nav = document.getElementById("nav"), a = act.getBoundingClientRect(), b = nav.getBoundingClientRect();
+    nav.scrollTop += a.top - b.top - (nav.clientHeight - a.height) / 2;
+    nav.scrollLeft += a.left - b.left - (nav.clientWidth - a.width) / 2;
+  }
 }
 window.addEventListener("hashchange", route);
 route();
